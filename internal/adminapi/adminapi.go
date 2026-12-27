@@ -37,6 +37,7 @@ var ServerStartTime time.Time
 // AuthMiddleware 對未授權請求做適當回應(API 回 401,網頁 302 到登入頁)。
 func AuthMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
 		if _, ok := session.Validate(r); ok {
 			next.ServeHTTP(w, r)
 			return
@@ -63,7 +64,7 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !store.VerifyAdminPassword(creds.Username, creds.Password) {
-		session.SendJSON(w, http.StatusUnauthorized, map[string]string{"message": "用户名或密码错误"})
+		session.SendJSON(w, http.StatusUnauthorized, map[string]string{"message": "帳號或密碼錯誤"})
 		return
 	}
 	http.SetCookie(w, session.Create(creds.Username))
@@ -144,7 +145,7 @@ func apiServerStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func apiConnections(w http.ResponseWriter, r *http.Request) {
-	var conns []map[string]interface{}
+	conns := make([]map[string]interface{}, 0)
 	sshsrv.OnlineRange(func(u *sshsrv.OnlineUser) bool {
 		acc, err := store.GetAccount(u.Username)
 		if err != nil {
@@ -317,12 +318,16 @@ func apiUpdateAdminPassword(w http.ResponseWriter, r *http.Request) {
 		session.SendJSON(w, http.StatusBadRequest, map[string]string{"message": "无效请求"})
 		return
 	}
-	user, _ := session.Validate(r)
-	if err := store.VerifyAndUpdateAdminPassword(user, payload.OldPassword, payload.NewPassword); err != nil {
-		session.SendJSON(w, http.StatusForbidden, map[string]string{"message": "旧密码错误"})
+	if len(payload.NewPassword) == 0 || len(payload.NewPassword) > 72 {
+		session.SendJSON(w, http.StatusBadRequest, map[string]string{"message": "新密碼不可為空，且不得超過 72 位元組"})
 		return
 	}
-	session.SendJSON(w, http.StatusOK, map[string]string{"message": "密码更新成功"})
+	user, _ := session.Validate(r)
+	if err := store.VerifyAndUpdateAdminPassword(user, payload.OldPassword, payload.NewPassword); err != nil {
+		session.SendJSON(w, http.StatusForbidden, map[string]string{"message": "舊密碼錯誤"})
+		return
+	}
+	session.SendJSON(w, http.StatusOK, map[string]string{"message": "密碼已更新"})
 }
 
 func apiSettings(w http.ResponseWriter, r *http.Request) {
@@ -435,8 +440,18 @@ func Start(wg *sync.WaitGroup) *http.Server {
 		defer wg.Done()
 		mux := http.NewServeMux()
 		mux.HandleFunc("/login.html", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "no-store")
+			if _, ok := session.Validate(r); ok {
+				http.Redirect(w, r, "/", http.StatusFound)
+				return
+			}
 			http.ServeFile(w, r, "web/login.html")
 		})
+		for _, asset := range []string{"auth.js", "auth.css"} {
+			mux.HandleFunc("/"+asset, func(w http.ResponseWriter, r *http.Request) {
+				http.ServeFile(w, r, "web/"+asset)
+			})
+		}
 		mux.HandleFunc("/login", loginHandler)
 		mux.HandleFunc("/logout", logoutHandler)
 		// Slave 心跳:用 token + HMAC 自證,故意不走 AuthMiddleware

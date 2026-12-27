@@ -1,17 +1,28 @@
 <!doctype html>
-<html>
+<html lang="zh-Hant">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WSTunnel 管理後台</title>
+    <script src="/auth.js"></script>
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-            background: #f4f7fb;
-            margin: 0;
-            font-size: 15px
-        }
+        .topbar { display:flex; align-items:center; gap:16px; padding:20px 0 12px; }
+        .topbar strong { margin-left:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .topbar a { text-decoration:none; color:#086c68; font-weight:600; white-space:nowrap; }
+        .topbar a:hover { text-decoration:underline; }
+        .brand { flex:none; }
+        main { padding-bottom:24px; }
+        h2 { font-size:20px; margin:0 0 14px; }
+        .card, .status-card { border:1px solid #dfe8eb; border-radius:12px; box-shadow:0 2px 5px #103c4805; }
+        :focus-visible { outline:3px solid #56b7ad; outline-offset:2px; }
+        tbody tr:hover { background:#f4fbf9; }
+        td { font-variant-numeric:tabular-nums; }
+        td[colspan] { padding:36px 10px; color:#607580; }
+        .settings-group, .account-settings-grid > *, .right-panel-wrapper { min-width:0; }
+        main input:not([type=checkbox]), main select { min-width:0; max-width:100%; min-height:38px; }
+        #active-connections { color:#08766a; }
+        #global-sent, #global-received { color:#225f92; }
 
         .container {
             max-width: 1400px;
@@ -21,9 +32,7 @@
 
         .card {
             background: white;
-            border-radius: 8px;
             padding: 18px;
-            box-shadow: 0 4px 14px rgba(20, 30, 60, 0.06)
         }
 
         .page-grid>.card,
@@ -89,7 +98,7 @@
         }
 
         .table-container {
-            max-height: calc(100vh - 400px)
+            max-height: max(260px, calc(100vh - 360px))
         }
 
         .device-list-container {
@@ -116,11 +125,11 @@
         }
 
         .btn.primary {
-            background: #2563eb
+            background: #086c68
         }
 
         .btn.secondary {
-            background: #10b981
+            background: #14786b
         }
 
         .btn.danger {
@@ -128,11 +137,11 @@
         }
 
         .btn.info {
-            background: #0ea5e9
+            background: #246790
         }
 
         .btn.warning {
-            background: #f59e0b
+            background: #a24e12
         }
 
         .status-pill {
@@ -183,8 +192,8 @@
         }
 
         .navbar a.active {
-            background: #eef2ff;
-            color: #2563eb;
+            background: #d6eeea;
+            color: #086c68;
         }
 
         .navbar a:not(.active):hover {
@@ -232,17 +241,15 @@
 
         .status-bar {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(6, minmax(0, 1fr));
             gap: 12px;
             padding: 12px 0
         }
 
         .status-card {
             background: #fff;
-            border-radius: 8px;
-            padding: 12px 16px;
-            box-shadow: 0 4px 12px rgba(20, 30, 60, 0.05);
-            border: 1px solid #eef2f7;
+            padding: 14px;
+            overflow-wrap: anywhere;
             display: flex;
             flex-direction: column;
             gap: 4px
@@ -254,7 +261,8 @@
         }
 
         .status-card strong {
-            font-size: 16px;
+            font-variant-numeric: tabular-nums;
+            font-size: 18px;
             color: #0f172a;
             font-weight: 600
         }
@@ -266,7 +274,7 @@
 
         .settings-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
             gap: 18px;
             margin-top: 12px
         }
@@ -339,7 +347,7 @@
         }
 
         input:checked+.slider {
-            background-color: #2563eb
+            background-color: #086c68
         }
 
         input:checked+.slider:before {
@@ -357,7 +365,7 @@
         .right-panel-wrapper>.card {
             display: flex;
             flex-direction: column;
-            height: calc(100vh - 200px);
+            height: max(680px, calc(100vh - 300px));
             min-width: 0;
         }
 
@@ -397,7 +405,7 @@
         }
 
         #device-list-body tr.highlight {
-            background-color: #eef2ff !important;
+            background-color: #d6eeea !important;
         }
 
         #toast-container {
@@ -427,7 +435,7 @@
         }
 
         .toast.success {
-            background-color: #10b981;
+            background-color: #14786b;
         }
 
         .toast.error {
@@ -536,7 +544,7 @@
 
         .page-grid>.card,
         .right-panel-wrapper {
-            height: calc(100vh - 200px);
+            height: max(680px, calc(100vh - 300px));
         }
 
         .right-panel-wrapper .card:last-child {
@@ -547,7 +555,7 @@
         }
 
         #log-viewer {
-            height: calc(100vh - 280px);
+            height: max(260px, calc(100vh - 360px));
             overflow: auto;
             background: #282c34;
             color: #abb2bf;
@@ -564,6 +572,9 @@
             gap: 24px;
         }
 
+        @media (max-width: 1150px) {
+            .status-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
         @media (max-width: 1024px) {
             .page-grid {
                 grid-template-columns: 1fr;
@@ -594,25 +605,50 @@
                 grid-template-columns: 1fr;
             }
         }
+        @media (max-width: 680px) {
+            .container { padding:0 12px; }
+            .navbar { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; }
+            .navbar a { text-align:center; padding:9px 0; font-size:14px; }
+            .status-bar { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+            .status-card { padding:10px 12px; gap:2px; }
+            .status-card strong { font-size:15px; }
+            .status-card span { font-size:12px; }
+            .card, .settings-group { padding:12px; }
+            .settings-group .form-row label { text-align:left; }
+            main input, main textarea { font-size:16px !important; }
+            .compact-table, .compact-table tbody { display:block; }
+            .compact-table thead { position:absolute; clip-path:inset(50%); width:1px; overflow:hidden; }
+            .compact-table tr { display:grid; grid-template-columns:1fr 1fr; padding:8px; border-bottom:1px solid #dfe8eb; }
+            .compact-table td { border:0; text-align:left; padding:6px; min-width:0; overflow-wrap:anywhere; }
+            .compact-table td::before { content:attr(data-label); display:block; color:#576d78; font-size:12px; }
+            .compact-table td[colspan] { grid-column:1/-1; padding:22px; }
+            .compact-table td:last-child:not([colspan]) { grid-column:1/-1; text-align:right; }
+            .compact-table td:last-child::before { display:none; }
+            .btn { min-height:36px; }
+        }
     </style>
+    <link rel="stylesheet" href="/auth.css">
 </head>
 
 <body>
-    <div id="toast-container"></div>
+    <dialog class="auth-card" id="reauth" aria-labelledby="auth-title"></dialog>
+    <div id="toast-container" role="status"></div>
     <div id="modal-container"></div>
     <div class="container">
-        <nav class="navbar">
+        <header class="topbar">
+            <div class="brand">WSTunnel</div>
+            <strong id="current-user"></strong>
+            <a href="/logout">登出</a>
+        </header>
+        <nav class="navbar" aria-label="管理選單">
             <a href="#/status">連線狀態</a>
             <a href="#/device">帳號管理</a>
             <a href="#/account">安全設定</a>
             <a href="#/settings">系統設定</a>
             <a href="#/logs">系統日誌</a>
             <a href="#/cluster" id="nav-cluster" style="display:none">節點管理</a>
-            <a style="margin-left:auto;background:#ff6b6b;color:#fff;border-radius:6px;padding:8px 12px;text-decoration:none"
-                href="/logout">登出</a>
         </nav>
         <div class="status-bar">
-            <div class="status-card"><span>登入使用者</span><strong id="current-user">...</strong></div>
             <div class="status-card"><span>活躍連線</span><strong id="active-connections">...</strong></div>
             <div class="status-card"><span>總上傳</span><strong id="global-sent">...</strong></div>
             <div class="status-card"><span>總下載</span><strong id="global-received">...</strong></div>
@@ -628,6 +664,38 @@
         const contentArea = gid('content-area');
         let appState = { accounts: {}, status: {}, connections: [], settings: null, logs: [], traffic: {}, currentUser: '' };
         let refreshInterval;
+        let routeVersion = 0;
+        let loginVersion = 0;
+        const reauth = gid('reauth');
+        reauth.oncancel = event => event.preventDefault();
+
+        function requestLogin() {
+            if (reauth.open) return;
+            clearInterval(refreshInterval);
+            routeVersion++;
+            if (!appState.currentUser) {
+                location.replace('/login.html' + location.hash);
+                return;
+            }
+            const previousPath = location.hash;
+            mountLogin(reauth, appState.currentUser, () => {
+                loginVersion++;
+                reauth.close();
+                reauth.replaceChildren();
+                if (location.hash !== previousPath || !appState.settings || !contentArea.children.length) {
+                    router();
+                } else {
+                    updateDynamicData();
+                    startRefresh();
+                }
+            });
+            reauth.showModal();
+        }
+
+        function startRefresh() {
+            clearInterval(refreshInterval);
+            if (!reauth.open) refreshInterval = setInterval(updateDynamicData, 5000);
+        }
 
         const formatBytes = (b, d = 2) => { if (!isFinite(b) || b <= 0) return "0 B"; const k = 1024, s = ["B", "KB", "MB", "GB", "TB"], i = Math.floor(Math.log(b) / Math.log(k)); return `${parseFloat((b / Math.pow(k, i)).toFixed(d))} ${s[i]}`; };
         const formatTime = (iso) => iso ? new Date(iso).toLocaleString() : 'N/A';
@@ -643,7 +711,7 @@
         }
         function showConfirm(title, message, onConfirm) {
             const container = gid('modal-container');
-            container.innerHTML = `<div class="modal-overlay"><div class="modal-content"><h3>${title}</h3><p>${message}</p><div class="modal-buttons"><button class="btn secondary" id="modal-cancel">取消</button><button class="btn danger" id="modal-confirm">確認</button></div></div></div>`;
+            container.innerHTML = `<div class="modal-overlay"><div class="modal-content"><h3>${title}</h3><p>${escapeHtml(message)}</p><div class="modal-buttons"><button class="btn secondary" id="modal-cancel">取消</button><button class="btn danger" id="modal-confirm">確認</button></div></div></div>`;
             const overlay = container.querySelector('.modal-overlay');
             setTimeout(() => overlay.classList.add('show'), 10);
             const closeModal = () => { overlay.classList.remove('show'); setTimeout(() => container.innerHTML = '', 300); };
@@ -729,8 +797,10 @@
         async function apiRequest(url, options = {}) {
             if (options.body) options.headers = { ...options.headers, 'Content-Type': 'application/json' };
             try {
+                const version = loginVersion;
                 const response = await fetch(url, options);
-                if (response.status === 401) { window.location.href = "/login.html"; return null; }
+                if (version !== loginVersion) return null;
+                if (response.status === 401) { requestLogin(); return null; }
                 const data = await response.json().catch(() => ({}));
                 if (!response.ok) throw new Error(data.message || `HTTP error ${response.status}`);
                 return data;
@@ -809,17 +879,21 @@
             <h2>存取控制設定</h2>
             <div class="account-settings-grid">
                 <div class="settings-group" style="border: none; padding: 0;">
+                    <form id="change-pass" method="post" onsubmit="event.preventDefault();updateAdminPassword()">
                     <h3>後台密碼設定</h3>
-                    <p style="color:#64748b; font-size:13px; margin-top:0;">在這裡修改您目前登入的管理帳號 (${appState.currentUser}) 的密碼。</p>
-                    <div class="form-row" style="flex-direction:column; align-items:stretch;"><label>舊密碼:</label><input id="old_pass" type="password"></div>
-                    <div class="form-row" style="flex-direction:column; align-items:stretch;"><label>新密碼:</label><input id="new_pass" type="password"></div>
-                    <div class="form-row" style="margin-top:20px;"><button class="btn secondary" onclick="updateAdminPassword()">更新密碼</button></div>
+                    <input type="text" autocomplete="username" value="${escapeHtml(appState.currentUser)}" hidden>
+                    <p style="color:#64748b; font-size:13px; margin-top:0;">在這裡修改您目前登入的管理帳號 (${escapeHtml(appState.currentUser)}) 的密碼。</p>
+                    <div class="form-row" style="flex-direction:column; align-items:stretch;"><label for="old_pass">目前密碼</label><input id="old_pass" autocomplete="current-password" type="password"></div>
+                    <div class="form-row" style="flex-direction:column; align-items:stretch;"><label for="new_pass">新密碼</label><input id="new_pass" autocomplete="new-password" type="password"></div>
+                    <div class="form-row" style="flex-direction:column; align-items:stretch;"><label for="confirm_pass">確認新密碼</label><input id="confirm_pass" autocomplete="new-password" type="password" required></div>
+                    <div class="form-row" style="margin-top:20px;"><button class="btn primary" type="submit">更新密碼</button></div>
+                    </form>
                 </div>
                 <div class="settings-group" style="border: none; padding: 0;">
                     <h3>SNI 白名單設定</h3>
                     <div class="form-row" style="flex-direction:column; align-items:stretch;">
                         <label>SNI 白名單 (每行一個):</label>
-                        <textarea id="s_allowed_sni" rows="5" placeholder="e.g.\nyour.domain.com">${allowedSniText}</textarea>
+                        <textarea id="s_allowed_sni" rows="5" placeholder="e.g.\nyour.domain.com">${escapeHtml(allowedSniText)}</textarea>
                         <p style="font-size: 12px; color: #64748b; margin-top: 8px;">只有用戶端 SNI 在此列表中的 TLS 連線才會被接受。留空則允許所有。</p>
                     </div>
                     <div class="form-row" style="margin-top:20px;"><button class="btn warning" onclick="saveSettings()">儲存 SNI 設定</button></div>
@@ -1083,7 +1157,7 @@
             const body = gid('cluster-detail-body');
             detail.style.display = '';
             const dnsttHelp = r.include_dnstt ? `
-                <div style="background:#fef3c7;border-left:3px solid #f59e0b;padding:10px 12px;border-radius:4px;font-size:12px;margin:8px 0;">
+                <div style="background:#fef3c7;border-left:3px solid #a24e12;padding:10px 12px;border-radius:4px;font-size:12px;margin:8px 0;">
                     <strong>DNSTT 部署提醒:</strong>
                     <ol style="margin:6px 0 0 18px;padding:0;">
                         <li>到 DNS 註冊商加 A 記錄:<code>tns.${escapeHtml(r.dnstt_domain.split('.').slice(-2).join('.'))} → Slave 機器 IP</code></li>
@@ -1122,8 +1196,19 @@
             gid('global-sent').textContent = formatBytes(s.global_sent);
             gid('global-received').textContent = formatBytes(s.global_rcvd);
             gid('server-uptime').textContent = s.uptime || '...';
-            gid('cpu-usage').textContent = s.cpu_percent ? `${s.cpu_percent.toFixed(1)}%` : '...';
-            gid('mem-usage').textContent = s.mem_percent ? `${(s.mem_used_bytes / 1024 ** 3).toFixed(1)}GB (${s.mem_percent.toFixed(1)}%)` : '...';
+            gid('cpu-usage').textContent = s.cpu_percent != null ? `${s.cpu_percent.toFixed(1)}%` : '...';
+            gid('mem-usage').textContent = s.mem_percent != null ? `${(s.mem_used_bytes / 1024 ** 3).toFixed(1)}GB (${s.mem_percent.toFixed(1)}%)` : '...';
+        }
+
+        // Reuse column headings as field labels when rows stack on narrow screens.
+        function labelRows(tbody) {
+            const table = tbody.closest('table');
+            table.classList.add('compact-table');
+            const labels = Array.from(table.tHead.rows[0].cells, cell => cell.textContent);
+            for (const row of tbody.rows) {
+                if (row.cells.length !== labels.length) continue;
+                labels.forEach((label, i) => { row.cells[i].dataset.label = label; });
+            }
         }
 
         function renderConnectionsTable() {
@@ -1133,8 +1218,9 @@
                 const sent = formatBytes(c.sent_bytes);
                 const received = formatBytes(c.received_bytes);
                 const remaining = c.remaining_bytes === -1 ? '無限' : formatBytes(c.remaining_bytes);
-                return `<tr><td>${acc.friendly_name || c.username}</td><td><span class="status-pill status-活躍">活躍</span></td><td>${sent}</td><td>${received}</td><td>${remaining}</td><td>${c.expiry_date || '無'}</td><td>${c.ip}</td><td>${formatTime(c.connect_time)}</td><td><button class="btn warning btn-sm btn-ban" data-username="${c.username}">封鎖</button></td></tr>`;
+                return `<tr><td>${escapeHtml(acc.friendly_name || c.username)}</td><td><span class="status-pill status-活躍">活躍</span></td><td>${sent}</td><td>${received}</td><td>${remaining}</td><td>${escapeHtml(c.expiry_date) || '無'}</td><td>${escapeHtml(c.ip)}</td><td>${formatTime(c.connect_time)}</td><td><button class="btn warning btn-sm btn-ban" data-username="${escapeHtml(c.username)}">封鎖</button></td></tr>`;
             }).join('') || '<tr><td colspan="9" style="text-align:center;">目前無連線</td></tr>';
+            labelRows(tbody);
         }
 
         function renderDevicesTable() {
@@ -1158,13 +1244,15 @@
                 const isExpired = acc.expiry_date && (new Date(acc.expiry_date).getTime() < new Date().setHours(0, 0, 0, 0));
                 const status = isExpired ? 'expired' : 'normal';
                 const statusText = isExpired ? '已過期' : '正常';
-                return `<tr id="device-row-${user}" onclick="fillDeviceForm('${user}')"><td><span class="status-pill status-${status}">${statusText}</span></td><td>${acc.friendly_name}</td><td><button class="btn info btn-sm" onclick="event.stopPropagation();copyToClipboard('${user}')">複製</button></td><td>${acc.expiry_date || '無'}</td><td>${used} / ${limit}</td><td>${acc.max_sessions > 0 ? acc.max_sessions : '不限'}</td><td><button class="btn danger btn-sm btn-delete" data-username="${user}">刪除</button></td></tr>`;
+                return `<tr id="device-row-${escapeHtml(user)}" data-user="${escapeHtml(user)}" onclick="if (!event.target.closest('button')) fillDeviceForm(this.dataset.user)"><td><span class="status-pill status-${status}">${statusText}</span></td><td>${escapeHtml(acc.friendly_name)}</td><td>${escapeHtml(user)} <button class="btn info btn-sm" onclick="event.stopPropagation();copyToClipboard(this.closest('tr').dataset.user)">複製</button></td><td>${escapeHtml(acc.expiry_date) || '無'}</td><td>${used} / ${limit}</td><td>${acc.max_sessions > 0 ? acc.max_sessions : '不限'}</td><td><button class="btn danger btn-sm btn-delete" data-username="${escapeHtml(user)}">刪除</button></td></tr>`;
             }).join('') || '<tr><td colspan="7" style="text-align:center;">目前無帳號</td></tr>';
+            labelRows(tbody);
         }
 
         function renderBlacklistTable() {
-            const tbody = gid('blacklist-table').querySelector('tbody'); if (!tbody) return;
-            tbody.innerHTML = Object.entries(appState.accounts).filter(([_, acc]) => !acc.enabled).map(([user, acc]) => `<tr><td>${acc.friendly_name}</td><td>${user}</td><td><button class="btn secondary btn-sm btn-unban" data-username="${user}">解除封鎖</button></td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;">目前無封鎖帳號</td></tr>';
+            const tbody = gid('blacklist-table')?.querySelector('tbody'); if (!tbody) return;
+            tbody.innerHTML = Object.entries(appState.accounts).filter(([_, acc]) => !acc.enabled).map(([user, acc]) => `<tr><td>${escapeHtml(acc.friendly_name)}</td><td>${escapeHtml(user)}</td><td><button class="btn secondary btn-sm btn-unban" data-username="${escapeHtml(user)}">解除封鎖</button></td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;">目前無封鎖帳號</td></tr>';
+            labelRows(tbody);
         }
 
         function renderLogs() {
@@ -1175,6 +1263,7 @@
 
         // --- 資料讀取 ---
         async function updateDynamicData() {
+            if (reauth.open || document.hidden) return;
             const path = window.location.hash || '#/status';
             const status = await apiRequest('/api/server_status');
             if (status) { appState.status = status; updateStatusBar(); } else { return; }
@@ -1212,6 +1301,7 @@
             gid('enabled').checked = acc.enabled;
             document.querySelectorAll('#device-list-body tr').forEach(r => r.classList.remove('highlight'));
             gid(`device-row-${user}`)?.classList.add('highlight');
+            if (matchMedia('(max-width: 1024px)').matches) gid('form-title').scrollIntoView({ block: 'start' });
         }
         function clearForm() {
             gid('form-title').innerText = '建立新帳號';
@@ -1275,8 +1365,17 @@
             const old_pass = gid('old_pass').value;
             const new_pass = gid('new_pass').value;
             if (!old_pass || !new_pass) return showToast('新舊密碼都不能為空', 'error');
+            const form = gid('change-pass');
+            if (new_pass !== gid('confirm_pass').value) {
+                gid('confirm_pass').focus();
+                return showToast('兩次輸入的新密碼不一致', 'error');
+            }
+            const button = form.querySelector('button');
+            if (button.disabled) return;
+            button.disabled = true;
             const res = await apiRequest('/api/admin/update_password', { method: 'POST', body: JSON.stringify({ oldPassword: old_pass, newPassword: new_pass }) });
-            if (res) { showToast(res.message); gid('old_pass').value = ''; gid('new_pass').value = ''; }
+            button.disabled = false;
+            if (res) { showToast(res.message); form.reset(); }
         }
         function generateNewDevice() {
             clearForm();
@@ -1325,11 +1424,11 @@
         function copyToClipboard(user) {
             const acc = appState.accounts[user];
             if (!acc) return;
-            const textToCopy = `帳號: ${user}\n密碼: ${acc.password}`;
+            const textToCopy = user;
 
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(textToCopy).then(
-                    () => showToast('帳號和密碼已複製'),
+                    () => showToast('帳號已複製'),
                     () => showToast('複製失敗', 'error')
                 );
             } else {
@@ -1342,7 +1441,7 @@
                 textArea.select();
                 try {
                     document.execCommand('copy');
-                    showToast('帳號和密碼已複製');
+                    showToast('帳號已複製');
                 } catch (err) {
                     showToast('複製失敗', 'error');
                 }
@@ -1353,6 +1452,8 @@
         // --- 路由與初始化 ---
         const routes = { '#/status': renderStatusPage, '#/device': renderDevicePage, '#/account': renderAccountPage, '#/settings': renderSettingsPage, '#/logs': renderLogsPage, '#/cluster': renderClusterPage };
         async function router() {
+            if (reauth.open) return;
+            const version = ++routeVersion;
             clearInterval(refreshInterval);
             const path = window.location.hash || '#/status';
             document.querySelectorAll('.navbar a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === path));
@@ -1360,9 +1461,10 @@
             if (!appState.settings) {
                 appState.settings = await apiRequest('/api/settings');
             }
+            if (version !== routeVersion) return;
             renderFunc();
             await updateDynamicData();
-            refreshInterval = setInterval(updateDynamicData, 5000);
+            if (version === routeVersion) startRefresh();
         }
 
         async function initializeApp() {
@@ -1383,10 +1485,14 @@
                 }
             });
 
-            const [status, settings, whoami] = await Promise.all([apiRequest('/api/server_status'), apiRequest('/api/settings'), apiRequest('/api/whoami')]);
-            appState.status = status || {};
+            const [settings, whoami] = await Promise.all([apiRequest('/api/settings'), apiRequest('/api/whoami')]);
             appState.settings = settings;
-            appState.currentUser = whoami?.username || 'admin';
+            if (!whoami?.username) {
+                contentArea.innerHTML = '<div class="card">無法確認登入狀態，請<a href="">重新載入</a>。</div>';
+                return;
+            }
+            appState.currentUser = whoami.username;
+            updateStatusBar();
 
             // 顯示節點管理頁籤(僅 Master 模式)
             const role = await apiRequest('/api/cluster/role');
@@ -1395,10 +1501,16 @@
                 if (nav) nav.style.display = '';
             }
 
-            if (!window.location.hash) window.location.hash = '#/status';
+            if (!window.location.hash) history.replaceState(null, '', '#/status');
             await router();
         }
 
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) location.reload();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && appState.currentUser) updateDynamicData();
+        });
         window.addEventListener('hashchange', router);
         document.addEventListener('DOMContentLoaded', initializeApp);
     </script>

@@ -1,137 +1,60 @@
 <!doctype html>
-<html>
-
+<html lang="zh-Hant">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WSTunnel 登入</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>管理員登入 · WSTunnel</title>
+    <link rel="stylesheet" href="/auth.css">
     <style>
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            background-color: #f4f7fb;
-            padding: 15px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 20px;
             box-sizing: border-box;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(ellipse at top, #e0f3ee, transparent 72%), #f3f7f8;
         }
-
-        .login-card {
-            background: white;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-            width: 320px;
-            text-align: center;
-        }
-
-        h2 {
-            margin-top: 0;
-            color: #333;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-            text-align: left;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 500;
-            color: #555;
-        }
-
-        input[type="text"],
-        input[type="password"] {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            box-sizing: border-box;
-            font-size: 16px;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background-color: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        button:hover {
-            background-color: #1d4ed8;
-        }
-
-        .error-message {
-            color: #dc2626;
-            margin-top: 15px;
-            height: 20px;
-        }
-
-        @media (max-width: 480px) {
-            .login-card {
-                width: 100%;
-                padding: 30px 25px;
-                border: none;
-                box-shadow: none;
-            }
-        }
+        header { position: relative; background: #e0f5ef; }
+        .brand { position: absolute; top: 24px; left: 28px; }
+        header svg { display: block; width: 100%; }
     </style>
 </head>
-
 <body>
-    <div class="login-card">
-        <h2>WSTunnel 管理系統</h2>
-        <div class="form-group">
-            <label for="username">管理員帳號</label>
-            <input type="text" id="username" required>
-        </div>
-        <div class="form-group">
-            <label for="password">密碼</label>
-            <input type="password" id="password" required>
-        </div>
-        <button onclick="login()">登入</button>
-        <p id="error-message" class="error-message"></p>
-    </div>
+    <main class="auth-card">
+        <header>
+            <div class="brand">WSTunnel</div>
+            <svg viewBox="0 0 424 146" aria-hidden="true">
+                <defs>
+                    <linearGradient id="sky" x2="0" y2="1">
+                        <stop stop-color="#e7f7f4"/><stop offset="1" stop-color="#ffeacf"/>
+                    </linearGradient>
+                    <path id="pine" d="M0 0l-5 15h2l-5 13h6v4h4v-4h6L3 15h2Z"/>
+                </defs>
+                <path fill="url(#sky)" d="M0 0h424v146H0z"/>
+                <circle cx="312" cy="66" r="28" fill="#ffb579"/>
+                <path fill="#b5dad1" d="M0 105l74-26 49 15 90-37 35 17 18-5 73 31 85-23v69H0Z"/>
+                <path fill="#73b5ad" d="M0 71l96 36 52-16 31 9 78-16 64 21 103-36v77H0Z"/>
+                <path fill="#378884" d="M0 93l124 27 80 8 79-29 48-6 93-49v102H0Z"/>
+                <path fill="#145758" d="M0 105l141 31 125-11 64-22 94-29v72H0Z"/>
+                <g fill="#145758">
+                    <use href="#pine" x="24" y="84"/><use href="#pine" x="44" y="91"/>
+                    <use href="#pine" x="382" y="60"/><use href="#pine" x="398" y="52"/>
+                </g>
+                <path fill="#bbdfce" d="M282 129v-15a35 35 0 0 1 70 0v15Z"/>
+                <path fill="#0c353c" d="M289 129v-15a28 28 0 0 1 56 0v15Z"/>
+                <path fill="#65ada0" d="M302 121h30l35 25H50Z"/>
+                <path fill="#ffce8a" d="M310 121h4l-150 25h-22ZM322 121h3l12 25h-11Z"/>
+            </svg>
+        </header>
+        <div id="login"><noscript>請啟用 JavaScript 後登入。</noscript></div>
+    </main>
+    <script src="/auth.js"></script>
     <script>
-        const gid = id => document.getElementById(id);
-        const usernameInput = gid('username');
-        const passwordInput = gid('password');
-        const errorMessage = gid('error-message');
-
-        async function login() {
-            const user = usernameInput.value.trim();
-            const pass = passwordInput.value.trim();
-            if (!user || !pass) { errorMessage.textContent = '帳號和密碼不能為空'; return; }
-            errorMessage.textContent = '正在登入...';
-            try {
-                const response = await fetch('/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username: user, password: pass })
-                });
-                if (response.ok) {
-                    errorMessage.textContent = '登入成功，正在跳轉...';
-                    window.location.href = '/';
-                } else {
-                    const errorData = await response.json();
-                    errorMessage.textContent = errorData.message || '登入失敗';
-                }
-            } catch (error) {
-                errorMessage.textContent = '請求失敗，請檢查網路連線。';
-            }
-        }
-        passwordInput.addEventListener('keyup', (event) => { if (event.key === "Enter") login(); });
+        mountLogin(document.getElementById('login'), '', () => location.replace('/' + location.hash));
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) location.reload();
+        });
     </script>
 </body>
-
 </html>

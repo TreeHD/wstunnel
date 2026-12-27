@@ -1,0 +1,67 @@
+body {
+    margin: 0;
+    background: #f2f6f7;
+    color: #152e39;
+    font: 15px/1.5 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 750 21px system-ui, sans-serif;
+    letter-spacing: -.7px;
+}
+.brand::before {
+    content: "";
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #086c68 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 24v-7a11 11 0 0 1 22 0v7M11 24v-7a6 6 0 0 1 12 0v7'/%3E%3Cpath stroke='%23a3f6d5' d='M16 24l2-7'/%3E%3C/svg%3E") center/cover;
+}
+.auth-card {
+    box-sizing: border-box;
+    width: min(424px, 100%);
+    padding: 0;
+    overflow: auto;
+    color: #152e39;
+    background: white;
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 16px 60px #103c4817, 0 2px 6px #103c480d;
+}
+.auth-card::backdrop { background: #10252ffa; }
+.auth-form { padding: 30px clamp(22px, 6vw, 38px) 36px; }
+.auth-form h1 { font-size: 25px; margin: 0; }
+.auth-form p { margin: 5px 0 20px; color: #576d78; font-size: 14px; }
+.auth-form label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: 14px; }
+.auth-form .field { position: relative; }
+.auth-form input, .auth-form button {
+    width: 100%;
+    height: 48px;
+    box-sizing: border-box;
+    border-radius: 9px;
+    padding: 0 14px;
+    background: white;
+    border: 1px solid #c5d3d8;
+    font: inherit;
+    font-size: 16px;
+    color: inherit;
+}
+.auth-form input:read-only { background: #f2f6f7; }
+.auth-form .field input { padding-right: 52px; }
+.auth-form button { cursor: pointer; border: 0; }
+.auth-form .reveal {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 48px;
+    background: transparent;
+    color: #536871;
+    display: grid;
+    place-items: center;
+}
+.auth-form .submit { margin-top: 24px; background: #086c68; color: white; font-weight: 650; }
+.auth-form .submit:hover { background: #045753; }
+.auth-form .submit:disabled { opacity: .65; cursor: wait; }
+.auth-form :focus-visible { outline: 3px solid #80d9c8; outline-offset: 2px; }
+.auth-form [role=alert]:not(:empty) { color: #ab3030; margin-top: 14px; font-size: 14px; }
+.auth-form a { display: block; text-align: center; margin-top: 16px; color: #086c68; }
